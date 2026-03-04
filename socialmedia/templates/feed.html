@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Feed - SocialApp{% endblock %}
+{% block content %}
+<div class="feed-container">
+
+    <!-- Create Post Box -->
+    <div class="create-post-card">
+        <h3>✍️ Create a Post</h3>
+        <form action="{% url 'create_post' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ post_form.content }}
+            <div class="post-actions-row">
+                <label class="img-upload-btn">
+                    📷 Add Photo
+                    {{ post_form.image }}
+                </label>
+                <button type="submit" class="btn-primary">Post</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Posts Feed -->
+    {% for post in posts %}
+    <div class="post-card" id="post-{{ post.id }}">
+        <div class="post-header">
+            <a href="{% url 'profile' post.author.username %}">
+                {% if post.author.profile.avatar %}
+                    <img src="{{ post.author.profile.avatar.url }}" class="avatar-sm" alt="avatar">
+                {% else %}
+                    <div class="avatar-placeholder-sm">{{ post.author.username|first|upper }}</div>
+                {% endif %}
+            </a>
+            <div>
+                <a href="{% url 'profile' post.author.username %}" class="username-link">
+                    {{ post.author.username }}
+                </a>
+                <span class="post-time">{{ post.created_at|timesince }} ago</span>
+            </div>
+        </div>
+
+        <p class="post-content">{{ post.content }}</p>
+
+        {% if post.image %}
+        <img src="{{ post.image.url }}" class="post-image" alt="post image">
+        {% endif %}
+
+        <div class="post-stats">
+            <span>❤️ <span id="like-count-{{ post.id }}">{{ post.likes_count }}</span> likes</span>
+            <span>💬 {{ post.comments.count }} comments</span>
+        </div>
+
+        <div class="post-buttons">
+            <button class="like-btn {% if user in post.likes.all %}liked{% endif %}"
+                    onclick="toggleLike({{ post.id }})">
+                {% if user in post.likes.all %}❤️{% else %}🤍{% endif %} Like
+            </button>
+            <button class="comment-btn" onclick="toggleComments({{ post.id }})">
+                💬 Comment
+            </button>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="comments-section" id="comments-{{ post.id }}" style="display:none;">
+            {% for comment in post.comments.all %}
+            <div class="comment">
+                <a href="{% url 'profile' comment.author.username %}" class="comment-author">
+                    {{ comment.author.username }}
+                </a>
+                <span class="comment-text">{{ comment.content }}</span>
+            </div>
+            {% endfor %}
+            <div class="add-comment">
+                <input type="text" id="comment-input-{{ post.id }}"
+                       placeholder="Write a comment..." class="comment-input">
+                <button onclick="addComment({{ post.id }})" class="btn-small">Send</button>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-feed">
+        <h2>👋 Welcome!</h2>
+        <p>Follow some users to see their posts here, or create your first post above!</p>
+        <a href="{% url 'search' %}" class="btn-primary">Find People</a>
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

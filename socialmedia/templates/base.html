@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SocialApp{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="{% url 'feed' %}" class="nav-logo">📱 SocialApp</a>
+        <form action="{% url 'search' %}" method="GET" class="search-form">
+            <input type="text" name="q" placeholder="🔍 Search users or posts..." class="search-input">
+        </form>
+        <div class="nav-links">
+            <a href="{% url 'feed' %}" class="nav-link">🏠 Home</a>
+            <a href="{% url 'profile' user.username %}" class="nav-link">👤 {{ user.username }}</a>
+            <a href="{% url 'logout' %}" class="nav-link logout">Logout</a>
+        </div>
+    </div>
+</nav>
+{% endif %}
+
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

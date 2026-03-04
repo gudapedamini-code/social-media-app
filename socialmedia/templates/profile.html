@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }} - SocialApp{% endblock %}
+{% block content %}
+<div class="profile-container">
+
+    <!-- Profile Header -->
+    <div class="profile-header-card">
+        <div class="profile-avatar-section">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" class="avatar-lg" alt="avatar">
+            {% else %}
+                <div class="avatar-placeholder-lg">{{ profile_user.username|first|upper }}</div>
+            {% endif %}
+        </div>
+
+        <div class="profile-info">
+            <div class="profile-name-row">
+                <h1>{{ profile_user.username }}</h1>
+                {% if user == profile_user %}
+                    <a href="{% url 'edit_profile' %}" class="btn-outline">✏️ Edit Profile</a>
+                {% else %}
+                    <button class="follow-btn {% if is_following %}following{% endif %}"
+                            id="follow-btn"
+                            onclick="toggleFollow('{{ profile_user.username }}')">
+                        {% if is_following %}✅ Following{% else %}➕ Follow{% endif %}
+                    </button>
+                {% endif %}
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat">
+                    <span class="stat-number">{{ posts_count }}</span>
+                    <span class="stat-label">Posts</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="followers-count">{{ followers_count }}</span>
+                    <span class="stat-label">Followers</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">{{ following_count }}</span>
+                    <span class="stat-label">Following</span>
+                </div>
+            </div>
+
+            {% if profile.bio %}
+                <p class="profile-bio">{{ profile.bio }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Posts Grid -->
+    <div class="profile-posts">
+        <h2>📸 Posts</h2>
+        <div class="posts-grid">
+            {% for post in posts %}
+            <div class="post-card">
+                <p class="post-content">{{ post.content }}</p>
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" class="post-image" alt="post">
+                {% endif %}
+                <div class="post-stats">
+                    <span>❤️ {{ post.likes_count }} likes</span>
+                    <span>💬 {{ post.comments.count }} comments</span>
+                    <span class="post-time">{{ post.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-posts">No posts yet! 📭</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+const profileUsername = "{{ profile_user.username }}";
+</script>
+{% endblock %}

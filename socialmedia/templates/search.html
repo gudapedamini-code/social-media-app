@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Search - SocialApp{% endblock %}
+{% block content %}
+<div class="search-container">
+    <h2>🔍 Search Results for "{{ query }}"</h2>
+
+    {% if users %}
+    <div class="search-section">
+        <h3>👤 Users</h3>
+        {% for u in users %}
+        <div class="user-card">
+            {% if u.profile.avatar %}
+                <img src="{{ u.profile.avatar.url }}" class="avatar-sm" alt="avatar">
+            {% else %}
+                <div class="avatar-placeholder-sm">{{ u.username|first|upper }}</div>
+            {% endif %}
+            <div>
+                <a href="{% url 'profile' u.username %}" class="username-link">{{ u.username }}</a>
+                <p class="user-bio">{{ u.profile.bio|truncatechars:60 }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if posts %}
+    <div class="search-section">
+        <h3>📝 Posts</h3>
+        {% for post in posts %}
+        <div class="post-card">
+            <a href="{% url 'profile' post.author.username %}" class="username-link">
+                {{ post.author.username }}
+            </a>
+            <p class="post-content">{{ post.content }}</p>
+            <span class="post-time">{{ post.created_at|date:"M d, Y" }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not users and not posts and query %}
+        <p class="no-results">😕 No results found for "{{ query }}"</p>
+    {% endif %}
+</div>
+{% endblock %}
